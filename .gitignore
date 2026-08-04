@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+.venv/
+
+# VS Code
+.vscode/
+
+# Dataset
+Dataset/
+
+# Trained Models
+checkpoints/
+
+# Generated Outputs
+outputs_gradcam/
+webapp/uploads/
+webapp/outputs/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log

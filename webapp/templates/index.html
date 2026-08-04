@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="card">
+    <h1>Upload a .mp4 video</h1>
+
+    <form id="form" method="post" enctype="multipart/form-data">
+      <input id="file" type="file" name="video" accept="video/mp4" style="display:none" />
+      <div id="drop" class="drop">
+        <p><strong>Drag & Drop</strong> or <a href="#" id="pick">Click to Upload</a><br>
+        <span class="muted">Your file stays on this device.</span></p>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <div class="cell"><label>Frames</label><input name="frames" value="{{ defaults.frames }}"></div>
+        <div class="cell"><label>Stride</label><input name="stride" value="{{ defaults.stride }}"></div>
+        <div class="cell"><label>Size</label><input name="size" value="{{ defaults.size }}"></div>
+        <div class="cell"><label>Min Face (px)</label><input name="min_face" value="{{ defaults.min_face }}"></div>
+        <div class="cell"><label>Margin</label><input name="margin" value="{{ defaults.margin }}"></div>
+        <div class="cell">
+          <label>Mode</label>
+          <select name="mode">
+            <option value="safe">Safe</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="sensitive">Sensitive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="switch" style="margin-top:12px">
+        <input id="gc" type="checkbox" name="gradcam" checked />
+        <label for="gc">Generate Grad-CAM &amp; Explanation</label>
+      </div>
+
+      <div class="spinner" id="spin"><div class="dotspin"></div>Analyzing… this may take 20–90s depending on CPU/GPU</div>
+
+      <div style="margin-top:14px">
+        <button class="btn" type="submit" id="submit">Analyze</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const drop = document.getElementById('drop');
+  const file = document.getElementById('file');
+  const pick = document.getElementById('pick');
+  const spin = document.getElementById('spin');
+  const form = document.getElementById('form');
+
+  pick.addEventListener('click', (e)=>{ e.preventDefault(); file.click(); });
+
+  ;['dragenter','dragover'].forEach(ev=>{
+    drop.addEventListener(ev, (e)=>{ e.preventDefault(); e.stopPropagation(); drop.classList.add('drag'); });
+  });
+  ;['dragleave','drop'].forEach(ev=>{
+    drop.addEventListener(ev, (e)=>{ e.preventDefault(); e.stopPropagation(); drop.classList.remove('drag'); });
+  });
+  drop.addEventListener('drop', (e)=>{
+    const dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length){
+      file.files = dt.files;
+    }
+  });
+  form.addEventListener('submit', ()=>{
+    spin.classList.add('show');
+  });
+</script>
+{% endblock %}

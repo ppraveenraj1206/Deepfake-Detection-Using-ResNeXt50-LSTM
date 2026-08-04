@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="shell">
+  <div class="grid-3cols">
+    <!-- left -->
+    <section class="card">
+      <h2>Original Video</h2>
+      <video controls preload="metadata" class="vplayer">
+        <source src="{{ url_for('uploaded', fname=filename) }}?v={{ request.args.get('u','0') }}" type="video/mp4" />
+      </video>
+      <div class="filepill">{{ filename }}</div>
+    </section>
+
+    <!-- center -->
+    <section class="card">
+      <h2>Prediction</h2>
+      {% set is_fake = (pred|upper == 'FAKE') %}
+      <div class="pred-row">
+        <span class="badge {{ 'bad' if is_fake else 'good' }}">{{ pred|upper }}</span>
+        <span class="score">score: {{ '%.4f'|format(score|float) }}</span>
+      </div>
+
+      <h3>Grad-CAM Visualization</h3>
+      {% if gradcam_url %}
+        <video controls preload="metadata" class="vplayer">
+          <source src="{{ gradcam_url }}" type="video/mp4" />
+        </video>
+      {% else %}
+        <div class="muted">Grad-CAM video not generated. Go back and enable it.</div>
+      {% endif %}
+    </section>
+
+    <!-- right -->
+    <section class="card">
+      <h2>Explanation</h2>
+      {% if gradcam_expl %}
+        <div id="expl-box" class="expl muted">Loading explanation…</div>
+        <script>
+          const expl = JSON.parse({{ gradcam_expl|tojson }});
+          document.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('expl-box');
+            const regs = expl.region_scores || {};
+            const sorted = Object.entries(regs)
+              .sort((a,b)=>b[1]-a[1])
+              .map(([k,v])=>`${k.replace('_','-')} (${v.toFixed(3)})`)
+              .slice(0,3);
+            const tops  = (expl.top_frames || []).join(", ");
+            const frames= expl.frames_used || {{ defaults.frames if defaults else 24 }};
+            const reason= expl.reason || "Explanation unavailable.";
+
+            box.classList.remove('muted');
+            box.innerHTML = `
+              <p style="margin-top:0">${reason}</p>
+              <h3 style="margin-top:12px">Dominant Regions</h3>
+              <ul class="bullets">${sorted.map(s=>`<li>${s}</li>`).join("")}</ul>
+              <h3>Top Frames (most suspicious)</h3>
+              <p>${tops || "-"}</p>
+              <div class="chip">Frames analyzed: ${frames}</div>
+            `;
+          });
+        </script>
+      {% else %}
+        <div class="muted">Explanation JSON not found. Re-run with “Generate Grad-CAM”.</div>
+      {% endif %}
+    </section>
+  </div>
+
+  <details class="raw">
+    <summary>Raw model output</summary>
+    <pre>{{ raw_output }}</pre>
+  </details>
+
+  <a class="btn" href="{{ url_for('index') }}">Analyze another video</a>
+</div>
+
+{% endblock %}
